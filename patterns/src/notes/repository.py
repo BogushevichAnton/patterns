@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from sqlalchemy import asc, desc, select
+from sqlalchemy import asc, desc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .domain import Note
@@ -35,3 +35,13 @@ class NoteRepository:
         self._session.add(note_orm)
         await self._session.flush()
         return note_orm
+
+    async def get_by_id(self, note_id: int) -> Note:
+        stmt = select(Note).where(Note.id == note_id)
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def update_by_id(self, note_id, values: dict) -> Note | None:
+        stmt = update(Note).where(Note.id == note_id).values(**values).returning(Note)
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()

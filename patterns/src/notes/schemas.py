@@ -21,3 +21,12 @@ class NoteRequest(BaseModel):
         ..., description="Наименование заметки", min_length=5, max_length=50
     )
     description: str = Field(..., description="Описание заметки", max_length=100)
+
+
+class NoteUpdate(BaseModel):
+    title: str | None = Field(
+        None, description="Наименование заметки", min_length=5, max_length=50
+    )
+    description: str | None = Field(
+        None, description="Описание заметки", max_length=100
+    )

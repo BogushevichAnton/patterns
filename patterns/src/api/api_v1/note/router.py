@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query
 
 from patterns.src.api.schemas import FilterBase, PaginationBase
 from patterns.src.app.di import NoteServiceDep
-from patterns.src.notes.schemas import Note, NoteRequest
+from patterns.src.notes.schemas import Note, NoteRequest, NoteUpdate
 
 router = APIRouter(prefix="/note")
 
@@ -31,3 +31,20 @@ async def create_note(
     service: NoteServiceDep,
 ) -> Note:
     return await service.create(note=note)
+
+
+@router.get("/{note_id}")
+async def get_by_id(
+    note_id: int,
+    service: NoteServiceDep,
+) -> Note:
+    return await service.get_by_id(note_id=note_id)
+
+
+@router.patch("/{note_id}")
+async def update_by_id(
+    note_id: int,
+    note: NoteUpdate,
+    service: NoteServiceDep,
+) -> Note:
+    return await service.update_by_id(note_id=note_id, note=note)
