@@ -4,7 +4,7 @@ from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from patterns.src.common import Base
-from patterns.src.common.mixins.id import IdMixin
+from patterns.src.common.mixins import IdMixin
 
 
 class Note(IdMixin, Base):
