@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
-from patterns.src.api.schemas import FilterBase, PaginationBase
+from patterns.src.api.schemas import FilterBase, PaginationBase, PaginationResponse
 from patterns.src.app.di import NoteServiceDep
 from patterns.src.notes.schemas import Note, NoteRequest, NoteUpdate
 
@@ -16,7 +16,7 @@ async def get_notes(
     service: NoteServiceDep,
     pagination_base: Annotated[PaginationBase, Query()],
     filter_base: Annotated[FilterBase[Literal["id", "title"]], Query()],
-) -> list[Note]:
+) -> PaginationResponse[Note]:
     """Возвращает список заметок с учетом пагинации и сортировки.
 
     Args:
@@ -25,14 +25,20 @@ async def get_notes(
         filter_base: Параметры сортировки (`sort_by`, `sort_order`).
 
     Returns:
-        Список заметок.
+        Пагинированный ответ со списком заметок и общим количеством записей.
 
     """
-    return await service.get_notes(
+    items, total = await service.get_notes(
         offset=pagination_base.offset,
         limit=pagination_base.limit,
         sort_by=filter_base.sort_by,
         sort_order=filter_base.sort_order,
+    )
+    return PaginationResponse[Note](
+        items=items,
+        total=total,
+        limit=pagination_base.limit,
+        offset=pagination_base.offset,
     )
 
 

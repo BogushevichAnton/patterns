@@ -38,26 +38,26 @@ class NoteService:
         limit: int = 10,
         sort_by: str = "id",
         sort_order: str = "asc",
-    ) -> list[Note]:
-        """Возвращает пагинированный и отсортированный список заметок.
+    ) -> tuple[list[Note], int]:
+        """Возвращает список заметок и их общее количество.
 
         Args:
             offset: Смещение (количество пропускаемых записей).
-            limit: Максимальное количество возвращаемых заметок.
+            limit: Максимальное количество возвращаемых записей.
             sort_by: Имя поля для сортировки.
             sort_order: Направление сортировки (`"asc"` или `"desc"`).
 
         Returns:
-            Список DTO-схем заметок.
+            Кортеж из списка DTO-схем заметок и общего количества записей.
 
         """
-        notes_orm = await self._repository.get_notes(
+        notes_orm, total = await self._repository.get_notes(
             offset=offset,
             limit=limit,
             sort_by=sort_by,
             sort_order=sort_order,
         )
-        return [Note.model_validate(note) for note in notes_orm]
+        return [Note.model_validate(note) for note in notes_orm], total
 
     async def create(self, *, note: NoteRequest) -> Note:
         """Создает новую заметку в рамках транзакции.

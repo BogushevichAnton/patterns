@@ -30,3 +30,15 @@ class PaginationBase(BaseModel):
         le=30,
         description="Максимальное количество записей на странице",
     )
+
+
+class PaginationResponse[ItemT](BaseModel):
+    """Универсальная generic-схема ответа с пагинацией.
+
+    Параметризуется типом элементов списка `ItemT`.
+    """
+
+    items: list[ItemT] = Field(description="Список элементов на текущей странице")
+    total: int = Field(ge=0, description="Общее количество записей в базе данных")
+    offset: int = Field(ge=0, description="Смещение от начала выборки")
+    limit: int = Field(ge=1, description="Максимальное количество записей на странице")

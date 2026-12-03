@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from sqlalchemy import asc, desc, select, update
+from sqlalchemy import asc, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .domain import Note
@@ -35,8 +35,8 @@ class NoteRepository:
         limit: int = 10,
         sort_by: str = "id",
         sort_order: str = "asc",
-    ) -> Sequence[Note]:
-        """Возвращает пагинированную и отсортированную выборку заметок из БД.
+    ) -> tuple[Sequence[Note], int]:
+        """Возвращает пагинированную выборку заметок и их общее количество в БД.
 
         Args:
             offset: Смещение (количество пропускаемых записей).
@@ -45,7 +45,7 @@ class NoteRepository:
             sort_order: Направление сортировки (`"asc"` или `"desc"`).
 
         Returns:
-            Последовательность ORM-моделей `Note`.
+            Кортеж из последовательности ORM-моделей `Note` и общего количества записей.
 
         """
         sort_column = getattr(Note, sort_by, Note.id)
@@ -54,8 +54,14 @@ class NoteRepository:
         stmt = (
             select(Note).order_by(order_func(sort_column)).offset(offset).limit(limit)
         )
+        count_stmt = select(func.count()).select_from(Note)
+
         result = await self._session.execute(stmt)
-        return result.scalars().all()
+        total_result = await self._session.execute(count_stmt)
+
+        items = result.scalars().all()
+        total = total_result.scalar_one()
+        return items, total
 
     async def create(self, **kwargs) -> Note:
         """Создает новую ORM-модель заметки и сбрасывает изменения в сессию БД.
