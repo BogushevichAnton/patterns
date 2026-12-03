@@ -1,5 +1,7 @@
 """DTO схемы note."""
 
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -27,6 +29,8 @@ class Note(IdMixin, BaseScnhema):
 
     title: str = Field(..., description="Наименование заметки")
     description: str = Field(..., description="Описание заметки")
+    created_at: datetime = Field(..., description="Дата и время создания заметки")
+    updated_at: datetime = Field(..., description="Дата и время последнего обновления")
 
 
 class NoteRequest(BaseModel):
