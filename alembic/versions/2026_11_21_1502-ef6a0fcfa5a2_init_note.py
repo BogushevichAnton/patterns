@@ -1,4 +1,4 @@
-"""init note
+"""init note.
 
 Revision ID: ef6a0fcfa5a2
 Revises: 2fc942af851e

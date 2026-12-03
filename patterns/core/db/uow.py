@@ -1,4 +1,4 @@
-"""Реализация паттерна Unit of Work."""
+"""Асинхронная реализация паттерна Unit of Work."""
 
 import logging
 from types import TracebackType
@@ -10,7 +10,23 @@ logger = logging.getLogger(__name__)
 
 
 class DbUoW:
+    """Асинхронная реализация паттерна Unit of Work для работы с базой данных.
+
+    Управляет жизненным циклом транзакции через контекстный менеджер,
+    автоматически выполняя откат при возникновении исключений.
+
+    Attributes:
+        session: Асинхронная сессия для выполнения операций с базой данных.
+
+    """
+
     def __init__(self, session: AsyncSession):
+        """Инициализирует экземпляр Unit of Work.
+
+        Args:
+            session: Асинхронная сессия базы данных.
+
+        """
         self.session = session
 
     async def commit(self) -> None:
@@ -39,8 +55,8 @@ class DbUoW:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        """
-        Выход из контекстного менеджера.
+        """Выход из контекстного менеджера.
+
         Если произошло исключение — откат, иначе — коммит.
         """
         if exc_type:
