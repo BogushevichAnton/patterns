@@ -17,6 +17,17 @@ async def get_notes(
     pagination_base: Annotated[PaginationBase, Query()],
     filter_base: Annotated[FilterBase[Literal["id", "title"]], Query()],
 ) -> list[Note]:
+    """Возвращает список заметок с учетом пагинации и сортировки.
+
+    Args:
+        service: Зависимость сервиса управления заметками.
+        pagination_base: Параметры пагинации (`offset`, `limit`).
+        filter_base: Параметры сортировки (`sort_by`, `sort_order`).
+
+    Returns:
+        Список заметок.
+
+    """
     return await service.get_notes(
         offset=pagination_base.offset,
         limit=pagination_base.limit,
@@ -30,6 +41,16 @@ async def create_note(
     note: NoteRequest,
     service: NoteServiceDep,
 ) -> Note:
+    """Создает новую заметку.
+
+    Args:
+        note: Данные для создания заметки.
+        service: Зависимость сервиса управления заметками.
+
+    Returns:
+        Созданная заметка.
+
+    """
     return await service.create(note=note)
 
 
@@ -38,6 +59,16 @@ async def get_by_id(
     note_id: int,
     service: NoteServiceDep,
 ) -> Note:
+    """Возвращает заметку по её идентификатору.
+
+    Args:
+        note_id: Уникальный идентификатор заметки.
+        service: Зависимость сервиса управления заметками.
+
+    Returns:
+        Найденная заметка.
+
+    """
     return await service.get_by_id(note_id=note_id)
 
 
@@ -47,4 +78,15 @@ async def update_by_id(
     note: NoteUpdate,
     service: NoteServiceDep,
 ) -> Note:
+    """Частично обновляет существующую заметку по её идентификатору.
+
+    Args:
+        note_id: Уникальный идентификатор обновляемой заметки.
+        note: Поля заметки для обновления.
+        service: Зависимость сервиса управления заметками.
+
+    Returns:
+        Обновленная заметка.
+
+    """
     return await service.update_by_id(note_id=note_id, note=note)

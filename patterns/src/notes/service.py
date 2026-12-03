@@ -9,8 +9,25 @@ from .schemas import Note, NoteRequest, NoteUpdate
 
 
 class NoteService:
+    """Сервис сценариев использования (Use Cases) для управления заметками.
+
+    Координирует работу репозитория заметок и управление транзакциями (UoW),
+    преобразуя ORM-модели в Pydantic-схемы.
+
+    Attributes:
+        _db_uow: Единица работы (Unit of Work) для управления транзакциями БД.
+        _repository: Репозиторий для выполнения CRUD-операций c заметками.
+
+    """
 
     def __init__(self, *, db_uow: UoW, repository: NoteRepository) -> None:
+        """Инициализирует сервис управления заметками.
+
+        Args:
+            db_uow: Единица работы (Unit of Work) для управления транзакциями БД.
+            repository: Репозиторий для выполнения операций с заметками в БД.
+
+        """
         self._db_uow = db_uow
         self._repository = repository
 
@@ -22,6 +39,18 @@ class NoteService:
         sort_by: str = "id",
         sort_order: str = "asc",
     ) -> list[Note]:
+        """Возвращает пагинированный и отсортированный список заметок.
+
+        Args:
+            offset: Смещение (количество пропускаемых записей).
+            limit: Максимальное количество возвращаемых заметок.
+            sort_by: Имя поля для сортировки.
+            sort_order: Направление сортировки (`"asc"` или `"desc"`).
+
+        Returns:
+            Список DTO-схем заметок.
+
+        """
         notes_orm = await self._repository.get_notes(
             offset=offset,
             limit=limit,
@@ -31,6 +60,15 @@ class NoteService:
         return [Note.model_validate(note) for note in notes_orm]
 
     async def create(self, *, note: NoteRequest) -> Note:
+        """Создает новую заметку в рамках транзакции.
+
+        Args:
+            note: Входные данные для создания заметки.
+
+        Returns:
+            DTO-схема созданной заметки.
+
+        """
         async with self._db_uow:
             note_orm = await self._repository.create(
                 title=note.title,
@@ -39,10 +77,33 @@ class NoteService:
             return Note.model_validate(note_orm)
 
     async def get_by_id(self, *, note_id: int) -> Note:
+        """Возвращает заметку по её идентификатору.
+
+        Args:
+            note_id: Уникальный идентификатор заметки.
+
+        Returns:
+            DTO-схема найденной заметки.
+
+        """
         note_orm = await self._repository.get_by_id(note_id=note_id)
         return Note.model_validate(note_orm)
 
     async def update_by_id(self, *, note_id: int, note: NoteUpdate) -> Note:
+        """Частично обновляет существующую заметку по идентификатору.
+
+        Args:
+            note_id: Уникальный идентификатор обновляемой заметки.
+            note: Поля заметки для обновления.
+
+        Returns:
+            DTO-схема обновленной заметки.
+
+        Raises:
+            HTTPException: 400, если не передано ни одного поля для обновления;
+                404, если заметка с указанным `note_id` не найдена.
+
+        """
         update_data = note.model_dump(exclude_unset=True)
         if not update_data:
             raise HTTPException(
@@ -50,21 +111,14 @@ class NoteService:
                 detail="Данные не были переданы",
             )
         async with self._db_uow:
-            existing_note = await self._repository.get_by_id(note_id=note_id)
-            if not existing_note:
+            update_note = await self._repository.update_by_id(
+                note_id=note_id, values=update_data
+            )
+            if not update_note:
                 msg = f"Заметка c id={note_id} не найдена"
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail=msg,
                 )
-            update_note = await self._repository.update_by_id(
-                note_id=note_id, values=update_data
-            )
-            if not update_note:
-                msg = f"Заметка c id={note_id} была удалена"
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail=msg,
-                )
 
-            return update_note
+            return Note.model_validate(update_note)

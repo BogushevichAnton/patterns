@@ -9,7 +9,13 @@ from .lifespan import lifespan
 from .middleware import setup_cors
 
 
-def create_app():
+def create_app() -> FastAPI:
+    """Создает экземпляр FastAPI.
+
+    Returns:
+        Экземпляр FastAPI.
+
+    """
     fastapi_app = FastAPI(
         title=settings.fastapi.title,
         description=settings.fastapi.description,

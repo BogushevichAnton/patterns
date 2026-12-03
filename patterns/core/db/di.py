@@ -11,9 +11,7 @@ from .uow import DbUoW
 
 
 async def get_session() -> AsyncGenerator[AsyncSession,]:
-    """
-    Dependency для получения сессии (для чтения).
-    """
+    """Dependency для получения сессии (для чтения)."""
     async with session_factory.get_session() as session:
         yield session
 
