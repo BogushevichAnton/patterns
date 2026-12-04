@@ -45,6 +45,7 @@ exclude = [
     "migrations",
     "test",
     ".ruff_cache",
+    "frontend",
 ]
 
 [tool.ruff.lint]
