@@ -122,3 +122,26 @@ class NoteService:
                 )
 
             return Note.model_validate(update_note)
+
+    async def delete_by_id(self, *, note_id: int) -> None:
+        """Удаляет существующую заметку по идентификатору.
+
+        Args:
+            note_id: Уникальный идентификатор обновляемой заметки.
+
+        Returns:
+            DTO-схема обновленной заметки.
+
+        Raises:
+            HTTPException: 400, если не передано ни одного поля для обновления;
+                404, если заметка с указанным `note_id` не найдена.
+
+        """
+        async with self._db_uow:
+            update_note = await self._repository.delete_by_id(note_id=note_id)
+            if not update_note:
+                msg = f"Заметка c id={note_id} не найдена"
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=msg,
+                )

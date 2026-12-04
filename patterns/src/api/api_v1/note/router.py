@@ -4,7 +4,12 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
-from patterns.src.api.schemas import FilterBase, PaginationBase, PaginationResponse
+from patterns.src.api.schemas import (
+    FilterBase,
+    MessageResponse,
+    PaginationBase,
+    PaginationResponse,
+)
 from patterns.src.app.di import NoteServiceDep
 from patterns.src.notes.schemas import Note, NoteRequest, NoteUpdate
 
@@ -96,3 +101,24 @@ async def update_by_id(
 
     """
     return await service.update_by_id(note_id=note_id, note=note)
+
+
+@router.delete("/{note_id}", response_model=MessageResponse)
+async def delete_by_id(
+    note_id: int,
+    service: NoteServiceDep,
+) -> Note:
+    """Частично обновляет существующую заметку по её идентификатору.
+
+    Args:
+        note_id: Уникальный идентификатор обновляемой заметки.
+        note: Поля заметки для обновления.
+        service: Зависимость сервиса управления заметками.
+
+    Returns:
+        Обновленная заметка.
+
+    """
+    await service.delete_by_id(note_id=note_id)
+    msg = f"Заметка с id={note_id} успешно удалена"
+    return MessageResponse(detail=msg)

@@ -42,3 +42,17 @@ class PaginationResponse[ItemT](BaseModel):
     total: int = Field(ge=0, description="Общее количество записей в базе данных")
     offset: int = Field(ge=0, description="Смещение от начала выборки")
     limit: int = Field(ge=1, description="Максимальное количество записей на странице")
+
+
+class MessageResponse(BaseModel):
+    """Универсальная DTO-схема ответа с текстовым сообщением.
+
+    Используется для возврата статуса выполнения операции
+    (например, при удалении записи) без передачи данных самой сущности.
+
+    Attributes:
+        detail: Текстовое описание результата выполнения операции.
+
+    """
+
+    detail: str
