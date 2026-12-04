@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from sqlalchemy import asc, desc, func, select, update
+from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .domain import Note
@@ -92,7 +92,7 @@ class NoteRepository:
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def update_by_id(self, note_id, values: dict) -> Note | None:
+    async def update_by_id(self, note_id: int, values: dict) -> Note | None:
         """Обновляет поля заметки по идентификатору с возвратом обновленной записи.
 
         Args:
@@ -104,5 +104,19 @@ class NoteRepository:
 
         """
         stmt = update(Note).where(Note.id == note_id).values(**values).returning(Note)
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def delete_by_id(self, note_id: int) -> int | None:
+        """Удаляет запись заметки из базы данных по идентификатору.
+
+        Args:
+            note_id: Уникальный идентификатор удаляемой заметки.
+
+        Returns:
+            Идентификатор удаленной заметки или `None`, если запись не найдена.
+
+        """
+        stmt = delete(Note).where(Note.id == note_id).returning(Note.id)
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
