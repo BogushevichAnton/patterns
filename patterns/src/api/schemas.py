@@ -12,8 +12,10 @@ class FilterBase[sortT](BaseModel):
     список допустимых полей для сортировки в конкретном ресурсе.
     """
 
-    sort_by: sortT = Field(description="Поле для сортировки")
-    sort_order: Literal["asc", "desc"] = Field(description="Направление сортировки")
+    sort_by: sortT = Field(default="id", description="Поле для сортировки")
+    sort_order: Literal["asc", "desc"] = Field(
+        default="asc", description="Направление сортировки"
+    )
 
 
 class PaginationBase(BaseModel):

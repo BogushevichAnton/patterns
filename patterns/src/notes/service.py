@@ -87,6 +87,11 @@ class NoteService:
 
         """
         note_orm = await self._repository.get_by_id(note_id=note_id)
+        if not note_orm:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Заметка с id={note_id} не найдена",
+            )
         return Note.model_validate(note_orm)
 
     async def update_by_id(self, *, note_id: int, note: NoteUpdate) -> Note:
